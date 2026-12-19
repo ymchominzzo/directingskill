@@ -24,9 +24,81 @@
   바뀌는지(state_diff: 소품·감정·조명·위치)를 명시한다. 상태 diff는
   스켈레톤 추출·재배열(stillgen)과 다른 층이다.
 - 스피드 램프: `speed_ramp: [{t, rate}]` 배속 곡선. rate>0, t 오름차순.
+  전역 배속 전용이다 — 개체별 정지·가속·탈색은 아래 `entity_time`에서만 선언한다.
 - 전환 열거형: hard_cut | match_cut | action_cut | j_cut | l_cut |
   dissolve | whip_pan | neutral_insert. 축선 횡단은 neutral_insert
   또는 axis_cross 선언 없이는 금지.
+
+## 개체별 시간율 (`entity_time`, 2026-12-19)
+
+전역 배속(`speed_ramp`)과 다른 층. 구간마다 개체별 시간율과 색을 선언한다.
+효과 이름이 아니라 개체별 상태 선언이다.
+
+```yaml
+entity_time:
+  - entity: protagonist
+    rate: 1.0
+    color: full
+  - entity: others          # 와일드카드: 명시 안 된 개체 전부 (구간당 최대 1개)
+    rate: 0.0
+    color: desaturated
+  - entity: cup
+    rate: 0.0
+    color: desaturated
+    release_on_contact: protagonist   # 접촉 중에만 rate 1.0
+```
+
+- 형태: 구간(segment)마다 `entity_time: [{entity, rate, color, release_on_contact?}]`.
+  같은 구간에 알 수 없는 필드는 컴파일 손실(`dropped`)로 기록된다.
+- `rate`: **0.0 이상의 실수**. `rate=0.0`(완전 정지)은 `entity_time` 안에서만 허용한다.
+  전역 `speed_ramp`는 기존대로 `rate > 0`만 허용(0 이하는 린트 오류 유지).
+  **1.0 초과도 허용**한다 — 개체별 가속과 상대 배속 차이(예: 전투신 주인공 1.5,
+  주변 적 0.8~1.0). 음수는 금지(린트 오류). 개체별 `rate` 수치는 모델이 직접 제어하지
+  못하므로 컴파일에서 구간으로 양자화해 물리 동작 증거로 번역하고, 원값과 구간을
+  `unsupported`(`loss: quantized`)에 남긴다.
+- `color`: `full` | `desaturated`. `desaturated`는 회색(탈색) 유지.
+- `others`: 와일드카드 — 명시하지 않은 개체 전부. 구간당 하나만, 명시 개체와 중복 금지.
+- `release_on_contact: <entity>` — 그 개체에 접촉하고 있는 동안에만 `rate: 1.0`, 손을 떼면
+  멈춘 자리에서 다시 `rate: 0.0`. 같은 `entity_time`에 선언된 상대 개체 이름이어야 하고
+  (`others` 불가, 자기 자신 불가), 해당 항목의 `rate`는 0.0이어야 한다. 접촉 시작·종료
+  시각은 `state_diff`에 기록한다:
+
+  ```yaml
+  state_diff:
+    contacts:
+      - entity: cup
+        with: protagonist
+        contact_start_s: 3.2
+        contact_end_s: 6.4
+  ```
+
+  `contact_start_s`/`contact_end_s`(또는 `start_s`/`end_s`)는 숫자이고, 구간
+  `t_start`–`t_end` 안에서 `start < end`여야 한다. 기록이 없거나 구간 밖이면 린트 오류.
+- **해제 구간 경계**: `rate: 0.0` 또는 `color: desaturated`가 하나라도 있는 구간(동결 구간)의
+  다음 구간은 **한 구간 경계에서** 전 개체 `rate: 1.0`, `color: full` 복귀를 선언해야 한다.
+  예: `entity_time: [{entity: others, rate: 1.0, color: full}]`. 동결 구간에 `others`가
+  있었다면 해제 구간에도 `others`가 있어야 전 개체 복귀가 된다(개별 명시 복귀도 가능).
+  해제 구간은 동결 구간의 `t_end`에서 시작해야 한다. 동결 구간이 마지막이면 린트 오류.
+- 동결이 아닌 구간에서 `rate`가 개체마다 다르면(예: 1.5 vs 0.8) 상대 배속 차이를
+  물리 동작 증거로 번역해 선언한다(빠른 쪽 잔상·느린 쪽 반응 지연).
+
+### 추상어 금지 — 물리 증거 번역 가이드
+
+"시간정지"·"시간 정지"·"time stop" 같은 추상어 **단독 선언은 금지**한다(린트 오류).
+어떤 개체가 어떤 상태인지 + 화면에서 보이는 물리 증거로 번역한다. 컴파일 문장은
+구간마다 반복 선언한다: "X만 컬러로 움직이고 나머지는 회색으로 완전히 정지".
+
+| 추상 선언 | 금지 | 물리 증거로 번역 |
+|---|---|---|
+| 시간정지 | "시간정지" | "protagonist만 컬러로 움직이고 나머지는 회색으로 완전히 정지 — 공중에 떠 있던 물방울이 그대로 멈춰 있음, 머리카락과 옷자락이 흔들리지 않고 멈춰 있음, 입을 벌린 표정이 그대로 유지됨" |
+| 동결 해제 | "시간 재개" | "모든 개체가 컬러로 돌아오고 멈춰 있던 물방울·옷자락·사람들이 원래 속도로 한꺼번에 다시 움직이기 시작함" |
+| 개체 가속 | "주인공이 더 빠름" | "protagonist는 1.5× 빠른 속도로 움직이고 others는 눈에 띄게 느린 0.8× 속도로 반응함 — 빠른 쪽 팔다리 궤적에는 잔상이 길게 끌리고, 느린 쪽 동작은 여러 프레임에 걸쳐 천천히 이어짐" |
+
+- 동결 개체는 자세·표정·위치가 불변. 카메라 이동에 따른 시차만 허용.
+- 구간에 선택 `evidence: [문장, ...]`가 있으면 기본 물리 증거 표를 대신한다.
+- 컴파일·린트: choreo `timeline_compile`. 검수: Framecheck `video_check`
+  (`freeze_proxy` — 동결 구간 비주인공 영역 차분 `freeze_diff`·채도 분리 `color_isolation`·
+  동결 물건 이동·해제 첫 프레임 연속성, `speed_contrast_proxy` — 가속 구간 모션 에너지).
 
 ## 단계 분리 (용어 강도)
 

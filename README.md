@@ -14,7 +14,7 @@
 - composition: 구도 어휘와 축선 운용
 - storyboard-ledger: 콘티 템플릿과 연속성 장부
 - post-timing: 프레임 솎기·임팩트 프레임·공통 그레이드 절차
-- timeline-spec: 시간축 명세 어휘 (5축·키프레임·스피드 램프·전환 열거형)
+- timeline-spec: 시간축 명세 어휘 (5축·키프레임·스피드 램프·전환 열거형·개체별 시간율 entity_time)
 
 ## 연결점
 - scenarioskill: 비트·감정선이 상류 입력. 비트마다 purpose/emphasis/rhythm 선언.
