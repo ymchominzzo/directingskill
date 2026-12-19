@@ -100,8 +100,17 @@ entity_time:
   (`freeze_proxy` — 동결 구간 비주인공 영역 차분 `freeze_diff`·채도 분리 `color_isolation`·
   동결 물건 이동·해제 첫 프레임 연속성, `speed_contrast_proxy` — 가속 구간 모션 에너지).
 
-## 단계 분리 (용어 강도)
+## 액션 블로킹 (`blocking`, 2026-12-19)
 
+구간 5축 산문(subject·scene·motion·spatial)은 `timeline_compile`에서 action-blocking
+산문 린트를 받는다(인물 교차·근접 거리 누락·과장 트리거·원인 없는 넘어짐·사격 off-hand).
+timeline 최상위에 `blocking: {layout, cast, actions, movements}`를 선언하면
+choreo `action_blocking.validate_blocking`이 레인·facing·진영(ally/enemy)·
+contact 0.5~1.0m·causation 3박자·off-hand 고정을 검사하고 `compile_blocking`이
+영어 프롬프트 조각을 낸다. 선언된 movements·off-hand는 산문 린트를 통과시킨다.
+어휘·규칙표는 `action-blocking` 스킬 참고.
+
+## 단계 분리 (용어 강도)
 - explore 단계: 어휘 느슨하게. 후보를 넓히는 구간이라 강고정 금지.
 - execute 단계: 5축 전부 고정. 누락은 린트 오류.
 

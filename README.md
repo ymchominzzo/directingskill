@@ -15,12 +15,18 @@
 - storyboard-ledger: 콘티 템플릿과 연속성 장부
 - post-timing: 프레임 솎기·임팩트 프레임·공통 그레이드 절차
 - timeline-spec: 시간축 명세 어휘 (5축·키프레임·스피드 램프·전환 열거형·개체별 시간율 entity_time)
+- action-blocking: 실사 액션 블로킹 — 진영(ally/enemy) 분리·인물 위치/방향 고정·임의 이동 차단·3D 사선 배치·근접/원거리 거리·사격 off-hand 고정·과장 트리거 차단·물리 인과 3박자 (2026-12-19)
 
 ## 연결점
 - scenarioskill: 비트·감정선이 상류 입력. 비트마다 purpose/emphasis/rhythm 선언.
 - affectskill: 감정 강도가 샷 스케일·카메라 거리 결정 입력.
 - Choreo: 렌즈 프리셋=화각, axis lint=180도 축선, timing=프레임 솎기,
-  composition lint=스케일 비율·좌우 반전, palette lint=색 편차 검출.
+  composition lint=스케일 비율·좌우 반전, palette lint=색 편차 검출,
+  action_blocking=`validate_blocking`(레인·facing·faction·contact 0.5~1.0m·
+  causation 3박자·off-hand)·`lint_action_text`(프롬프트 산문 스캔)·
+  `compile_blocking`, `timeline_compile` 구간 산문 린트.
+- Canvaslint: `blocking_prompt_*` 산문 린트(선택 `blocking:` 선언이 movements·
+  off-hand를 넘겨주면 통과).
 - 판정 결과는 공통 `verdict/1` 스키마:
   `{schema, tool, passed, lint:[{rule, ok, severity, detail, line?}], errors, warnings}`.
   severity는 SARIF 2.1.0 `error|warning|note|none`만 (`warn` 금지).
