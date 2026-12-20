@@ -16,6 +16,8 @@
 - post-timing: 프레임 솎기·임팩트 프레임·공통 그레이드 절차
 - timeline-spec: 시간축 명세 어휘 (5축·키프레임·스피드 램프·전환 열거형·개체별 시간율 entity_time)
 - action-blocking: 실사 액션 블로킹 — 진영(ally/enemy) 분리·인물 위치/방향 고정·임의 이동 차단·3D 사선 배치·근접/원거리 거리·사격 off-hand 고정·과장 트리거 차단·물리 인과 3박자 (2026-12-19)
+- post-edit-beat-trim: 하네스 원칙 1 — Flow 8초 클립을 통짜로 잇지 않고 1.5~3.5초 유효 비트(`beat_window: [start_s, end_s]`)만 트림·배속·임팩트 프레임 후편집 (2026-12-20)
+- i2v-anchor: 하네스 원칙 3 — 텍스트 단독(T2V) 차단, `stillgen` 시작 프레임(`start_frame`) + 캐릭터 레퍼런스(`character_refs`)를 Flow Frames/Ingredients(I2V)로 고정 (2026-12-20)
 
 ## 연결점
 - scenarioskill: 비트·감정선이 상류 입력. 비트마다 purpose/emphasis/rhythm 선언.
@@ -26,7 +28,12 @@
   causation 3박자·off-hand)·`lint_action_text`(프롬프트 산문 스캔)·
   `compile_blocking`, `timeline_compile` 구간 산문 린트.
 - Canvaslint: `blocking_prompt_*` 산문 린트(선택 `blocking:` 선언이 movements·
-  off-hand를 넘겨주면 통과).
+  off-hand를 넘겨주면 통과). `beat_window:` 줄과 `start_frame:`·`character_refs:`·
+  `generation_mode:` I2V 앵커 줄 검사(`beat_window_*`, `i2v_*`; 라벨이 없으면 기존
+  이미지 선언은 그대로 통과, `require_i2v=True`면 앵커 누락이 오류).
+- film-pipeline-mcp: `prepare_shot(start_frame=..., character_refs=..., beat_window=...,
+  require_i2v=False)` 검증·`stage_passed.i2v_anchor`, `post_edit_concat(clips,
+  output, execute=)`(= `trim_beat_clips`) 후편집 트림·배속·연결 ffmpeg 도구.
 - 판정 결과는 공통 `verdict/1` 스키마:
   `{schema, tool, passed, lint:[{rule, ok, severity, detail, line?}], errors, warnings}`.
   severity는 SARIF 2.1.0 `error|warning|note|none`만 (`warn` 금지).

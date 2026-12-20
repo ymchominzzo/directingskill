@@ -6,6 +6,11 @@
 
 ## 절차
 
+0. **유효 비트 트림 먼저** — 생성 클립(8초)을 통짜로 쓰지 않고 `beat_window: [start_s,
+   end_s]`(1.5~3.5초 권장) 구간만 잘라낸다. 절차·도구는 `post-edit-beat-trim` 스킬,
+   자동 산출은 choreo `timeline_compile.recommended_beat_window`, 트림·배속·연결
+   실행은 film-pipeline-mcp `post_edit_concat`. 생성은 반드시 `i2v-anchor`(start_frame +
+   character_refs I2V 고정)로 한다.
 1. 네이티브 프레임레이트로 뽑는다. 보간으로 부드럽게 만들지 않는다.
 2. Choreo `timing` 선언으로 스케줄을 확정한다: 예비
    (anticipation_ms), 타격(strike_frames 1~2f), 회복(recovery_ms),

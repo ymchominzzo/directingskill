@@ -110,6 +110,29 @@ contact 0.5~1.0m·causation 3박자·off-hand 고정을 검사하고 `compile_bl
 영어 프롬프트 조각을 낸다. 선언된 movements·off-hand는 산문 린트를 통과시킨다.
 어휘·규칙표는 `action-blocking` 스킬 참고.
 
+## 유효 비트 구간 (`beat_window`, 2026-12-20)
+
+하네스 원칙 1(8초 통짜를 잇지 않고 1.5~3.5초 유효 비트만 후편집 트림)의 구간 어휘다.
+구간(클립)마다 잘라 쓸 구간을 초 단위로 선언한다(`post-edit-beat-trim` 스킬 참고).
+
+```yaml
+beat_window: [1.5, 3.5]   # 구간(클립) 시작 기준 [start_s, end_s], 구간 t_start–t_end 시간축
+```
+
+- 구간 안(`t_start`–`t_end`)에 있어야 하고 `0 <= start_s < end_s`.
+- 길이(가정값): **1.5~3.5초** 권장 유효 비트, 1.0~4.0초 밴드 밖은 경고, 0.5~8.0초
+  하드 범위 밖은 오류. 1.5초 미만 구간은 구간 전체가 비트다.
+- 선언이 없으면 choreo `timeline_compile`이 기본 2.5초로 `recommended_beat_window`를
+  산출한다 — 접촉 창(`state_diff.contacts`) → 블로킹 이동(`blocking.movements`) →
+  가장 느린 `speed_ramp` 지점 → 구간 중앙 순으로 기준점을 잡고, 결과
+  `recommended_beat_windows[]`와 `timeline_json.events[].recommended_beat_window`에
+  `start_s`/`end_s`/`duration_s`/`clip_start_s`/`clip_end_s`/`source`/`anchor_source`/
+  `in_recommended_band`를 노출한다. `clip_start_s`/`clip_end_s`는 film-pipeline-mcp
+  `post_edit_concat`의 클립 트림 구간으로 그대로 넘긴다.
+- 린트: `beat_window_format`, `beat_window_range`, `beat_window_bounds`,
+  `beat_window_length`(choreo `timeline_compile` · Canvaslint 동일 이름).
+- 생성 앵커(`start_frame` + `character_refs` I2V 고정)는 `i2v-anchor` 스킬.
+
 ## 단계 분리 (용어 강도)
 - explore 단계: 어휘 느슨하게. 후보를 넓히는 구간이라 강고정 금지.
 - execute 단계: 5축 전부 고정. 누락은 린트 오류.
