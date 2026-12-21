@@ -18,6 +18,7 @@
 - action-blocking: 실사 액션 블로킹 — 진영(ally/enemy) 분리·인물 위치/방향 고정·임의 이동 차단·3D 사선 배치·근접/원거리 거리·사격 off-hand 고정·과장 트리거 차단·물리 인과 3박자 (2026-12-19)
 - post-edit-beat-trim: 하네스 원칙 1 — Flow 8초 클립을 통짜로 잇지 않고 1.5~3.5초 유효 비트(`beat_window: [start_s, end_s]`)만 트림·배속·임팩트 프레임 후편집 (2026-12-20)
 - i2v-anchor: 하네스 원칙 3 — 텍스트 단독(T2V) 차단, `stillgen` 시작 프레임(`start_frame`) + 캐릭터 레퍼런스(`character_refs`)를 Flow Frames/Ingredients(I2V)로 고정 (2026-12-20)
+- live-action-cinema: 실사 영화 룩 전용 opt-in 프리셋 — 24fps+180° 셔터·모션 블러·렌즈 브리딩, 초점 거리+카메라 위치·공간 관계(24/35/50/85/100mm+), 대기 원근·의상 무게·머리카락 관성·무게중심·카메라 질량. 2.5D 일러스트/애니메이션 혼용 금지 (`stillgen live_action` 자매 프리셋: 렌즈·광학결함·질감·색상표) (2026-12-21)
 
 ## 연결점
 - scenarioskill: 비트·감정선이 상류 입력. 비트마다 purpose/emphasis/rhythm 선언.
@@ -34,6 +35,7 @@
 - film-pipeline-mcp: `prepare_shot(start_frame=..., character_refs=..., beat_window=...,
   require_i2v=False)` 검증·`stage_passed.i2v_anchor`, `post_edit_concat(clips,
   output, execute=)`(= `trim_beat_clips`) 후편집 트림·배속·연결 ffmpeg 도구.
+- stillgen `live_action`(실사 영화 질감 프리셋, opt-in): 장비 결상 효과·광학 결함·피부 질감·에셋 4역할(얼굴/전신/장면/색상표)·독립 팔레트 4색. `live-action-cinema`의 셔터·모션·초점 거리·물리 블록과 같은 경계(`opt_in=True`, `project_style: live_action`)를 쓴다.
 - 판정 결과는 공통 `verdict/1` 스키마:
   `{schema, tool, passed, lint:[{rule, ok, severity, detail, line?}], errors, warnings}`.
   severity는 SARIF 2.1.0 `error|warning|note|none`만 (`warn` 금지).
