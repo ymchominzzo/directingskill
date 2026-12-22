@@ -70,6 +70,28 @@ clip_duration: 8                       # 선택: 클립 길이 상한
 | `Canvaslint` | `beat_window:` · `start_frame:` · `character_refs:` · `generation_mode:` 줄 검사, 결과 `i2v_anchor` 요약(`complete`, `in_scope`, `required`) |
 | `film-pipeline-mcp` | `prepare_shot(..., start_frame=..., character_refs=..., beat_window=..., require_i2v=False)` — 검증·`flow.start_frame`/`flow.character_refs`/`flow.beat_window` 노출·`stage_passed.i2v_anchor` |
 
+## 5. 멀티패널 레퍼런스 콜라주 첫 프레임 잠금 (Multi-Panel Collage Lock)
+
+캐릭터·적·환경·무기를 한 장의 멀티패널 콜라주로 묶어 `start_frame`에 넣으면, 모델이
+그리드 전체를 0프레임으로 보여주는 누출이 생긴다. 두 단계로 막는다.
+
+### 방법 1 — 패널 1 풀프레임 잠금 (Panel-1 Full-Frame Lock)
+
+- 원하는 오프닝 프레임을 **패널 1(좌상단)**에 둔다.
+- **나머지 패널(2..N) 전부**를 캐릭터·적·환경·무기/소품의 **디자인 레퍼런스 전용**으로
+  빠짐없이 번호 인덱싱한다(각 패널이 무엇인지 프롬프트에서 명시).
+- 프롬프트에 그대로 명시한다: **"첫 프레임은 1번 패널만 풀프레임으로 채운다. 확대(zoom)하지 않는다."**
+
+### 방법 2 — `0.00–0.04s` 희생 샷 폴백 (Sacrificial Shot Fallback)
+
+콜라주가 그래도 0프레임에 새어 나오면:
+
+- Shot 1(`0.00–0.04s`)은 **그리드만** 보여주는 샷으로 두고, Shot 2(`0.04s–...`)를 실제 오프닝 샷으로 둔다.
+- 후편집에서 앞머리를 `post_edit_concat`(`start_s=0.04`)으로 잘라낸다 — 앞부분을 통째로
+  버리면 1~2초를 잃는다.
+
+증거: Kling 4.5 Preview 드래프트에서 보고됨(3/4 성공). Flow/Veo 재현성은 아직 미검증(`[가설]`).
+
 ## 한계
 
 - 선언·검사 층이다. 모델이 시작 프레임과 캐릭터 레퍼런스를 실제로 얼마나 지킬지는
