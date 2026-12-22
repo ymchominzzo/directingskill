@@ -55,8 +55,11 @@ beat_window: [1.5, 3.5]     # 클립(구간) 시작 기준 [start_s, end_s] — 
 
 `post_edit_concat`은 각 클립에 `{input, start_s, end_s, speed?}`를 받아 ffmpeg
 `trim/atrim → setpts/atempo → concat` 필터를 만들고, `execute=False`면 커맨드만
-돌려준다. `prepare_shot` 결과의 `recommended_beat_windows[].clip_start_s/clip_end_s`를
-그대로 넘기면 choreo가 산출한 유효 비트가 편집에 바로 연결된다.
+돌려준다. `prepare_shot`은 기본 컴팩트 응답이라 `stages.timeline`이 빠지므로,
+`stages.timeline.recommended_beat_windows[].clip_start_s/clip_end_s`가 필요하면
+`prepare_shot(full=True)`로 호출한다(컴팩트 기본 응답에서는 `i2v_anchor.beat_window`
+또는 `flow.beat_window`의 `start_s`/`end_s`를 쓴다). 그 `clip_start_s`/`clip_end_s`(또는
+`start_s`/`end_s`)를 그대로 넘기면 choreo가 산출한 유효 비트가 편집에 바로 연결된다.
 
 ffmpeg 단건 예(한 클립 트림 + 1.5× 배속):
 
