@@ -39,7 +39,7 @@
 - camera-move: 카메라 무브
 - transitions: 컷·매치컷·J/L컷
 - story-beats: 스토리 비트별 연출 패턴
-- effects-timing: 속도 램핑, 임팩트 프레임, 블러
+- effects-timing: 속도 램핑, 임팩트 프레임, 블러, VFX 렌더 프로파일·물리 축·충격 접지 변형
 - directing-intent: 컷 목적·강조·리듬 선언 강제
 - composition: 구도 어휘와 축선 운용
 - storyboard-ledger: 콘티 템플릿과 연속성 장부
@@ -50,6 +50,7 @@
 - i2v-anchor: 하네스 원칙 3 — 텍스트 단독(T2V) 차단, `stillgen` 시작 프레임(`start_frame`) + 캐릭터 레퍼런스(`character_refs`)를 Flow Frames/Ingredients(I2V)로 고정 (2026-12-20)
 - live-action-cinema: 실사 영화 룩 전용 opt-in 프리셋 — 24fps+180° 셔터·모션 블러·렌즈 브리딩, 초점 거리+카메라 위치·공간 관계(24/35/50/85/100mm+), 대기 원근·의상 무게·머리카락 관성·무게중심·카메라 질량. 2.5D 일러스트/애니메이션 혼용 금지 (`stillgen live_action` 자매 프리셋: 렌즈·광학결함·질감·색상표) (2026-12-21)
 - 레퍼런스 정렬 규칙 (Ref 1·2 실측, 2026-12-24): effects-timing·post-timing·shot-grammar·transitions에 배분 — VFX는 상태 전환 비트의 계측기(중반 격투는 현장 물리), 팔레트 전환 1–2회·흑백 잉크 2–7f 하드 리턴, 눈/칼날 CU 파워 계기판·고정 와이드·실루엣 크기 반전, 소리 진공(전 0.4–1.3s·후 0.25s)·근접 고역(~4.7kHz) 위협, 0.5s 리듬 격자·임팩트 길이 감쇠(0.29s→0.083s), 엔딩 훅만 감쇠 없이 컷
+- VFX 렌더 프로파일·물리 축·충격 접지 변형 (2026-12-25, effects-timing): `render_style_profile` 4모드(`cel`·`realistic_volumetric`·`ink_wash`·`additive_glow` — 셀 규칙을 전역 기본값으로 하드코딩 금지), 물리 우선 축 `spread_dir`(확산 방향)·`dissipation`(발산)·`absorption`(흡수) + 기본 VFX 레이어에서 만화 텍스트 스탬프 제거, 재질별 `deformation_scale`·`impact_overlap_deformation`(1~3프레임: 국소 압축 → 부피 보존 팽창 → 전파·영구 잔류, 과장 상한 `realistic`/`stylized`/`cel`) — choreo `deformation_guide.py` 짝
 
 ## 연결점
 - scenarioskill: 비트·감정선이 상류 입력. 비트마다 purpose/emphasis/rhythm 선언.
