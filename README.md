@@ -19,6 +19,7 @@
 - post-edit-beat-trim: 하네스 원칙 1 — Flow 8초 클립을 통짜로 잇지 않고 1.5~3.5초 유효 비트(`beat_window: [start_s, end_s]`)만 트림·배속·임팩트 프레임 후편집 (2026-12-20)
 - i2v-anchor: 하네스 원칙 3 — 텍스트 단독(T2V) 차단, `stillgen` 시작 프레임(`start_frame`) + 캐릭터 레퍼런스(`character_refs`)를 Flow Frames/Ingredients(I2V)로 고정 (2026-12-20)
 - live-action-cinema: 실사 영화 룩 전용 opt-in 프리셋 — 24fps+180° 셔터·모션 블러·렌즈 브리딩, 초점 거리+카메라 위치·공간 관계(24/35/50/85/100mm+), 대기 원근·의상 무게·머리카락 관성·무게중심·카메라 질량. 2.5D 일러스트/애니메이션 혼용 금지 (`stillgen live_action` 자매 프리셋: 렌즈·광학결함·질감·색상표) (2026-12-21)
+- 레퍼런스 정렬 규칙 (Ref 1·2 실측, 2026-12-24): effects-timing·post-timing·shot-grammar·transitions에 배분 — VFX는 상태 전환 비트의 계측기(중반 격투는 현장 물리), 팔레트 전환 1–2회·흑백 잉크 2–7f 하드 리턴, 눈/칼날 CU 파워 계기판·고정 와이드·실루엣 크기 반전, 소리 진공(전 0.4–1.3s·후 0.25s)·근접 고역(~4.7kHz) 위협, 0.5s 리듬 격자·임팩트 길이 감쇠(0.29s→0.083s), 엔딩 훅만 감쇠 없이 컷
 
 ## 연결점
 - scenarioskill: 비트·감정선이 상류 입력. 비트마다 purpose/emphasis/rhythm 선언.
