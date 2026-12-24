@@ -14,5 +14,6 @@
 - dissolve/fade/wipe: 시간 경과·장 전환 신호. 남용하면 밤티
 
 Choreo 연결: 콘티 장부 shot 목록이 전환 선언 자리. continuity lint가 상태 점프 검출.
+이음매 연속성: 다음 컷 `start_frame_ref`는 이전 컷의 실제 마지막 프레임(`end_frame_ref`)을 쓴다 — 의도적 컷은 `override_reason` 기록(`film-pipeline-mcp clip_gate_check`).
 
 출처: dfirentals.com J/L/match cut guide, datafield.dev chapter 28, studentfilmmakers.com

@@ -34,7 +34,8 @@
   이미지 선언은 그대로 통과, `require_i2v=True`면 앵커 누락이 오류).
 - film-pipeline-mcp: `prepare_shot(start_frame=..., character_refs=..., beat_window=...,
   require_i2v=False)` 검증·`stage_passed.i2v_anchor`, `post_edit_concat(clips,
-  output, execute=)`(= `trim_beat_clips`) 후편집 트림·배속·연결 ffmpeg 도구.
+  output, execute=)`(= `trim_beat_clips`) 후편집 트림·배속·연결 ffmpeg 도구, `clip_gate_check`
+  생성 전 클립 카드 린트(종료 정지 문구·규칙 밀도·피격 반동·시작 이미지 앵커·이음매·립싱크 검수).
 - stillgen `live_action`(실사 영화 질감 프리셋, opt-in): 장비 결상 효과·광학 결함·피부 질감·에셋 4역할(얼굴/전신/장면/색상표)·독립 팔레트 4색. `live-action-cinema`의 셔터·모션·초점 거리·물리 블록과 같은 경계(`opt_in=True`, `project_style: live_action`)를 쓴다.
 - 판정 결과는 공통 `verdict/1` 스키마:
   `{schema, tool, passed, lint:[{rule, ok, severity, detail, line?}], errors, warnings}`.
@@ -42,6 +43,7 @@
 
 정직한 상한: 생성 모델이 지시를 따르는 확률은 보장 못 한다.
 검출→재생성 루프가 상한. 연출 의도 창작은 사람 몫이다.
+「한 치」(Kling 4.5, 28.2s) 실전 관찰(히트스톱 ~0.4s·임팩트 7+프레임·결과 선행 7프레임 컷)은 단일 작품 사례이며 보편 검증이 아니다.
 
 ## 추적·컴파일·검수 경계 (2026-12-18 보강)
 
