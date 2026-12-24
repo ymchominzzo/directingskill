@@ -24,6 +24,8 @@
 ## VFX 물리 결속 (#0 WORLD_LOCK · VFX_PHYSICAL_BINDING)
 - **No Wallpaper(3D 표면 부착) · No Stamp(물리 전파).** 혈흔·먼지·그을음·파편·불꽃 흔적은 3D 표면 좌표(피부·칼날·셔터·바닥·소매)에 고정해 물체와 함께 움직인다 — 허공·렌즈 전면 2D 벽지형 부착 금지. 빈 표면 도장형 즉발 금지, **접촉점 → 궤적/비산 → 번짐/흡수** 순서로만(팔에 도장처럼 쾅 찍히는 피 금지).
 - `bloody` / `gore` / `blood-soaked` / `splattered` 분위기어 단독 금지 — 원인 타격 → 부착 표면(surface) → 전파 방식을 함께 쓰고, 다음 컷은 `cumulative_damage` 안에서 같은 표면·위치만 유지. `film-pipeline-mcp clip_gate_check`의 `vfx_unbound_surface` 경고가 짝을 이룬다.
+- **강체 인과(rigid-prop)**: 금속 셔터·콘크리트 벽·유리·문 같은 강체 소품은 천처럼 출렁이거나 **접촉 전에 반응하지 않는다** — `접촉 이벤트 → 국소 함몰·칼자국·균열`(영구 잔류)만. 접촉 전 리플·판 전체 휘어짐 금지. `clip_gate_check`의 `prop_deform_without_contact`가 짝.
+- **긍정 전용 재질 제약**: 원치 않는 AI 임팩트 버스트·스플래시를 막으려 부정문으로 효과를 이름 붙이지 않는다(`"no burst"`, `"no shockwave"`, `"no anime splash"` → 오히려 트리거). 실제 물리적 후과만 긍정문으로: `"bare practical camera footage; faint dust and rain spray only"`. `clip_gate_check`의 `negative_vfx_trigger`가 짝.
 
 ## VFX 렌더 스타일 프로파일 (`render_style_profile`, 2026-12-25)
 
