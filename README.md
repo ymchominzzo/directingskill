@@ -32,17 +32,26 @@
 > - **인접 컷 속도 연속성**: 연속 컷 배속 차이는 **`≤ 0.25×`**(명시적 램프/완화 또는 의도적 대비 표기 제외) — `1.5× → 2.43×` 같은 속도 절벽 금지.
 > - **체감 속도 ≠ 전역 빨리감기**: 타격감·속도감은 균일 `setpts` 로 전원을 함께 빠르게 하는 게 아니라 **코어 트림(앞뒤 죽은 구간 제거) · 컷 타이밍 · 임팩트 히트스톱/셰이크 · 휩 전환 · 디제틱 사운드 트랜지언트**로 만든다.
 > - `1.0×` 이하는 **명시적 의도 슬로 모션 비트**(`intentional_slowmo: true`)뿐이다.
+>
+> ## #0.1 CHARACTER_ID_LOCK (신원·연출 하드 차단 — 2026-12-25)
+>
+> - **캐스트 정본 매니페스트 `cast-manifest/1`** — `cast_1`…`cast_N`(`anchor_path`·`hair_color_hint`·`eye_color_hint`·`outfit_lock`·`style_ref`·선택 `anchor_signature`). 모든 캐릭터 컷은 등록된 `cast_id`를 선언한다(`missing_cast_id`/`unregistered_cast_id` 하드 차단). 캐릭터는 산문이 아니라 **cast_id로** 고정한다.
+> - **오버랩 체인 `max_overlap_chain = 2`** — `overlap:*` 시드는 **최대 2연속**까지만. 다음 컷은 반드시 정본 앵커(`still:`/`anchor:`/`cast_id`)로 리셋한다. 3연속부터 `overlap_chain_too_deep` 하드 차단 — 시드 드리프트가 눈덩이처럼 쌓이는 것을 막는다.
+> - **앵커 대조 하드 차단** — 컷(이미지/클립 `in_s`·mid·tail)을 캐스트 앵커와 비교해 팔레트·화풍(엣지/라인)·피부톤·피부 커버리지·컷 내부 start↔tail 드리프트가 임계 미달이면 `identity_drift_blocked` / `style_drift_blocked`. 화풍·얼굴이 컷마다 흔들리면 통과하지 못한다.
+> - **샷 앵글 다양성 하드 차단** — 컷마다 `angle`·`framing`·`shot_purpose`·`camera_intent`를 선언한다. 정면 bust/MCU/CU 2연속(`repeated_front_bust_angle`), 동일 (angle, framing) 3연속, static 말하는 컷 2연속(`static_talking_head_loop`)은 하드 차단(자세한 규칙: `shot-grammar/SKILL.md`).
+> - **VFX 3필드 시나리오 계약 하드 차단** — VFX 토큰이 있으면 `vfx_purpose`(서사 목적)+`vfx_source`(물리 발생원)+`vfx_target`(영향 대상/공간) 필수. 수학·가중치가 아니라 시나리오 계약이다(`effects-timing/SKILL.md`).
+> - **시각 프롬프트 언어 규칙** — Never put raw Korean lyrics or character display names in visual generation prompts — Veo hallucinates floating gibberish text. 가사는 `hangul_visemes`의 **영어 입모양 묘사만**(비정박 `syllable_timings` + 속도 태그), 캐릭터는 `cast_id` + 외형 묘사만.
 
 연출·효과 어휘와 선언 강제 스킬 팩. 엔진이 아니라 어휘다.
 밤티 제거가 아니라 의도 추가용. 시나리오(scenarioskill)의 감정선을 받아
 샷·카메라·전환으로 번역하고, 동작 판정은 Choreo가 한다.
 
 ## 구조
-- shot-grammar: 샷 스케일, 앵글, 구도
+- shot-grammar: 샷 스케일, 앵글, 구도 — **#0.1 CHARACTER_ID_LOCK 앵글 다양성 하드 차단**(정면 bust/CU 반복·동일 앵글 3연속 금지)
 - camera-move: 카메라 무브
 - transitions: 컷·매치컷·J/L컷
 - story-beats: 스토리 비트별 연출 패턴
-- effects-timing: 속도 램핑, 임팩트 프레임, 블러, VFX 렌더 프로파일·물리 축·충격 접지 변형
+- effects-timing: 속도 램핑, 임팩트 프레임, 블러, VFX 렌더 프로파일·물리 축·충격 접지 변형 — **VFX 3필드 시나리오 계약**(purpose+source+target) 하드 차단
 - directing-intent: 컷 목적·강조·리듬 선언 강제
 - composition: 구도 어휘와 축선 운용
 - storyboard-ledger: 콘티 템플릿과 연속성 장부
@@ -70,7 +79,8 @@
 - film-pipeline-mcp: `prepare_shot(start_frame=..., character_refs=..., beat_window=...,
   require_i2v=False)` 검증·`stage_passed.i2v_anchor`, `post_edit_concat(clips,
   output, execute=)`(= `trim_beat_clips`) 후편집 트림·배속·연결 ffmpeg 도구, `clip_gate_check`
-  생성 전 클립 카드 린트(종료 정지 문구·규칙 밀도·피격 반동·시작 이미지 앵커·이음매·립싱크 검수).
+  생성 전 클립 카드 린트(종료 정지 문구·규칙 밀도·피격 반동·시작 이미지 앵커·이음매·립싱크 검수)
+  + **지시 하드 게이트**(`options={'directing_gates': true}` / `check_sequence_directing_gates`: `missing_shot_purpose`·`repeated_front_bust_angle`·`static_talking_head_loop`·`vfx_purpose_gate`·`raw_hangul_in_visual_prompt`·`character_name_label_risk`·`uniform_viseme_timing`) + **`identity_gate_check`**(#0.1 CHARACTER_ID_LOCK: 오버랩 체인 max 2·cast-manifest 등록·앵커 대조 `identity_drift_blocked`/`style_drift_blocked`).
 - stillgen `live_action`(실사 영화 질감 프리셋, opt-in): 장비 결상 효과·광학 결함·피부 질감·에셋 4역할(얼굴/전신/장면/색상표)·독립 팔레트 4색. `live-action-cinema`의 셔터·모션·초점 거리·물리 블록과 같은 경계(`opt_in=True`, `project_style: live_action`)를 쓴다.
 - 판정 결과는 공통 `verdict/1` 스키마:
   `{schema, tool, passed, lint:[{rule, ok, severity, detail, line?}], errors, warnings}`.

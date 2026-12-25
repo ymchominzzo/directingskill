@@ -70,4 +70,16 @@
 
 `film-pipeline-mcp clip_gate_check`의 `excessive_vfx_in_midfight`·`missing_aftermath_or_payoff`·`missing_reaction_anchor` 경고가 이 규칙과 짝을 이룬다.
 
+## VFX 시나리오 계약 — 3필드 필수 하드 차단 (2026-12-25)
+
+> `[특수효과는 왜 아무 시나리오없이 공중에 남발하는지 모르겠음. 목적없는 특수효과? 그건 수학이나 가중치로 정하는게 아닐텐데.]` — **가중치·수학 판정 없음. 순수 시나리오 계약.**
+
+- **VFX/이펙트 토큰이 시각 프롬프트에 하나라도 있으면 `vfx_purpose` + `vfx_source` + `vfx_target` 3필드가 전부 비어있지 않은 문자열이어야 한다** — 아니면 **`unmotivated_vfx_blocked` 하드 차단**(`clip_gate` fail-closed error).
+  - `vfx_purpose` — 서사 목적: 왜 지금 이 효과가 나오는가
+  - `vfx_source` — 물리적 발생원: 무엇에서 나오는가
+  - `vfx_target` — 영향을 받는 대상/공간
+- **토큰 목록(EN+KO)**: `flare`·`lens flare`·`golden flare`·`rim glow`·`glow`·`spark`·`burst`·`shockwave`·`particles`·`aura`·`bloom`·`magic`·`energy`·`beam` · `플레어`·`글로우`·`스파크`·`파티클`·`오라`·`발광`·`충격파`·`빛무리`·`빛줄기`·`이펙트`·`특수효과`·`마법`·`에너지`. (`light bulb`·`피부`·`피격`·`피해`·`wet road sparkling` 같은 정상 단어는 토큰 아님.)
+- **`no_vfx: true` 명시 선언** — VFX 토큰이 없는 프롬프트에만 허용. `no_vfx: true`인데 VFX 토큰이 남아 있으면 **`vfx_token_contradicts_no_vfx` 하드 차단**.
+- **동기 없는 공중 효과 금지** — "공중에 글로우/플레어가 난다" 같은 목적 없는 효과는 금지. 효과는 사건·발생원·대상이 있는 상태 전환 비트에만. 짝 도구: `clip_gate_check(..., options={'directing_gates': true})` / `check_sequence_directing_gates(cuts)`.
+
 출처: slop.cc impact frames and smears, domer.io speed ramping, dopesheet.dev smear frame

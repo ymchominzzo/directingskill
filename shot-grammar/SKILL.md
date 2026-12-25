@@ -36,4 +36,15 @@ ELS(환경 지배, 고립) → LS(전신+맥락) → MLS/카우보이(허벅지)
 - **실루엣 크기 반전 = 역전 서술.** 위협이 화면을 채우다가 작은 검은 실루엣으로 줄어드는(또는 그 반대) 컷으로 힘 관계 역전을 보여준다.
 - **반응 앵커 위치.** 국면 전환 직후엔 반드시 얼굴 CU/눈 ECU. 효과는 감정의 앞에만 온다: 사건 → 얼굴.
 
+## #0.1 CHARACTER_ID_LOCK · 앵글 다양성 하드 차단 (2026-12-25)
+
+> `[#등장인물1,2,3,4의 개념이 없어서 흔들리네… 고정동작도 굉장히 우습고 카메라 앵글도 연출은 1도 없고]` → **차단게이트 무조건.** 전부 `clip_gate` 하드 `error`(fail-closed, 경고 아님).
+
+- **컷마다 `angle` · `framing` · `shot_purpose` · `camera_intent` 4필드를 선언한다.** `shot_purpose`(왜 이 컷이 존재하는가)·`camera_intent`(카메라가 무엇을 왜 하는가) 중 하나라도 비면 **`missing_shot_purpose` 하드 차단**.
+- **정면 반복 금지 — `repeated_front_bust_angle`**: `(angle, framing)`이 같은 연속 컷이 **정면(front/eye-level/front-facing) × bust·medium-closeup·closeup이면 2연속부터**, 어떤 타입이든 **동일 (angle, framing) 3연속이면** 하드 차단. 30도 규칙(같은 피사체 연속 샷은 카메라 30° 이상 이동)을 게이트로 강제한다. 앵글·샷 스케일을 바꾸거나 해당 컷에 자기 `shot_purpose`를 주어 리듬을 끊는다.
+- **고정 토킹헤드 루프 금지 — `static_talking_head_loop`**: 말·노래하는 캐릭터 컷이 `motion_intent: static/none`으로 **2연속**이면 하드 차단. 카메라/몸 동작을 넣거나, 진짜 연출된 홀드면 **`intentional_hold: true` + `hold_reason`**을 명시.
+- **캐스트 정본 고정 — `#0.1 CHARACTER_ID_LOCK`**: `cast-manifest/1`의 `cast_1`…`cast_N`(`anchor_path`·`hair_color_hint`·`eye_color_hint`·`outfit_lock`·`style_ref`)으로 등록하고 컷은 `cast_id`를 선언한다(`missing_cast_id`/`unregistered_cast_id` 하드 차단). `overlap:*` 시드 체인은 **`max_overlap_chain = 2`** — 3연속부터 `overlap_chain_too_deep`. 앵커 대조에서 팔레트·화풍·피부톤·커버리지·컷 내부 드리프트가 임계 미달이면 `identity_drift_blocked` / `style_drift_blocked`.
+- **시각 프롬프트에 한글 가사·캐릭터 표시 이름 금지 — `raw_hangul_in_visual_prompt` / `character_name_label_risk`**: Never put raw Korean lyrics or character display names in visual generation prompts — Veo hallucinates floating gibberish text. 가사는 `hangul_visemes`의 영어 입모양 묘사만, 캐릭터는 `cast_id` + 외형 묘사만. (립싱크는 정박 균등분할 금지 — `syllable_timings` + 속도 태그, `uniform_viseme_timing` 하드 차단.)
+- **짝 도구**: `film-pipeline-mcp` `clip_gate_check(..., options={'directing_gates': true})` / `clip_gate.check_sequence_directing_gates(cuts)` · `identity_gate_check` · CLI `python3 clip_gate.py sequence cut_plan.json` · `python3 identity_gate.py chain --cuts cut_plan.json`.
+
 출처: infinitecreation.io/tutorial-shot-types, domer.io cinematography essentials, toneproduction.net 180-degree rule
